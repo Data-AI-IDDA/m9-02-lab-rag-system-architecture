@@ -1,59 +1,55 @@
-![logo_ironhack_blue 7](https://user-images.githubusercontent.com/23629340/40541063-a07a0a8a-601a-11e8-91b5-2f13e4e6b441.png)
+# RAG Pipeline — Lab 2
 
-# Lab | Build the RAG Pipeline
+Retrieval-Augmented Generation over a 10-passage knowledge base.
 
-## Overview
+## Stack
 
-Yesterday you retrieved passages by hand. Today you turn those passages into **answers**. You'll load the same knowledge base into a real vector store, then build the full **retrieve → augment → generate** loop: a question goes in, the right passages come out, and a language model writes a grounded, **cited** answer using them.
-
-The two ideas that make a RAG system trustworthy are the focus: every answer must **cite its source**, and the system must be willing to say **"I don't know"** when the knowledge base doesn't contain the answer.
-
-This is lab 2 of the connected RAG track — same `knowledge_base.json` as yesterday.
-
-## Learning Goals
-
-- Index a corpus into a vector store (Chroma) instead of searching by hand
-- Assemble retrieved passages into a grounded prompt with citations
-- Make the system refuse to answer when the context doesn't support it
+| Layer | Tool |
+|-------|------|
+| Embeddings | Gemini `text-embedding-004` |
+| Vector store | Chroma (in-memory, cosine similarity) |
+| Generation | Gemini `gemini-2.0-flash` |
 
 ## Setup
 
-Fork, clone, branch. Reuse your Gemini key from Unit 8.
-
 ```bash
 pip install -r requirements.txt
-export GOOGLE_API_KEY="your-free-gemini-key"
+export GOOGLE_API_KEY="your-key"   # never commit this
+python rag_pipeline.py
 ```
 
-You'll use **Chroma** as the vector store and a Gemini chat model for generation.
+## Design Decisions
 
-> **No starter code — you build it from scratch.** There's no template in this repo; create your own working file(s) and write the code yourself. This close to the end of the bootcamp, scaffolding your own project is part of the exercise.
+### Why Chroma with manual embeddings?
+Chroma's default embedding function downloads a local ONNX model; using
+Gemini embeddings directly avoids that dependency and keeps the embedding
+model consistent with the generation model.
 
-## Your Task
+### Why chunking isn't needed here — but would be for real docs
+Each `knowledge_base.json` entry is already a single focused passage (1–3
+sentences, well under the 2 048-token embedding limit).  For full documents
+(e.g. a 30-page employee handbook) we'd split into ~300-token windows with
+~50-token overlap so:
+- no chunk exceeds the embedding model's context window,
+- semantically related sentences stay together, and
+- facts that span a page break aren't silently truncated.
 
-**Build a working RAG pipeline over the knowledge base and answer questions with citations.**
+### Grounding the prompt
+The system prompt instructs the model to:
+1. answer **only** from the provided context passages,
+2. cite the source filename after every fact, and
+3. reply *"I don't know — that information isn't in the knowledge base."*
+   when the context is silent on the question.
 
-1. **Index:** load `knowledge_base.json`, embed each passage, and add it to a Chroma collection together with its `source` as metadata. (Each entry is already a sensible chunk, so no splitting is needed today — note in a comment *why* you'd need to chunk if these were full documents.)
-2. **Query:** write a function that takes a question, retrieves the **top 3** passages from Chroma, and assembles a prompt containing: an instruction to answer **only** from the context and to **say "I don't know" if it's absent**, the retrieved passages each tagged with its source, and the question.
-3. **Generate:** send that prompt to the model and return the answer **with citations** (which source each fact came from).
-4. Run these questions and capture the answers:
-   - `"How long do I have to get a full refund?"` (answerable)
-   - `"How do I reset my password?"` (answerable)
-   - `"What is the company's stock price today?"` (**not** in the knowledge base — the system must decline)
+Low temperature (0.2) further reduces hallucination.
 
-Your deliverable should show, for each question, the retrieved sources and the final cited answer.
+## Stretch: top_k=1 vs top_k=3
 
-### Optional stretch
+For a narrow, direct question ("How long do I have to get a full refund?")
+top_k=1 is sufficient because a single highly-similar passage contains the
+complete answer.
 
-For one answerable question, deliberately retrieve only the **top 1** passage instead of top 3 and see whether the answer suffers. Write a sentence on the trade-off between too little and too much context.
-
-## Submission
-
-Commit your code and a short results file (or notebook output) showing the three questions, their retrieved sources, and the cited answers — including the "I don't know" case. Open a PR and paste the link.
-
-## Quality Bar
-
-- Answers are grounded in retrieved passages and **cite their source**
-- The out-of-scope question is **declined**, not answered with an invention
-- Indexing and querying are clearly separated in the code
-- No API key is committed
+For broader questions the answer may span multiple passages, so top_k=1
+would miss important context.  The trade-off: too little context → incomplete
+answers; too much context → noisy prompt that dilutes the signal and may push
+the model to fabricate connections between unrelated passages.
