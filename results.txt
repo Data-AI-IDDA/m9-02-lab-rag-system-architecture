@@ -1,0 +1,66 @@
+Loaded 10 passages.
+Created 10 passage embeddings.
+Indexed 10 passages in Chroma.
+
+================================================================================
+QUESTION: How long do I have to get a full refund?
+================================================================================
+
+RETRIEVED PASSAGES:
+
+1. kb-04 (policy.md)
+Distance: 0.2415
+Text: Our refund policy allows a full refund within 30 days of purchase, provided the item is unused and in its original packaging. After 30 days, only store credit is offered.
+
+2. kb-05 (policy.md)
+Distance: 0.3486
+Text: To cancel your subscription, open Account Settings and choose End Plan. Cancellation takes effect at the end of the current billing period; no partial refunds are given for the remaining days.
+
+3. kb-06 (policy.md)
+Distance: 0.3641
+Text: Premium plan members get priority support, with a guaranteed first response within four business hours. Standard members receive a response within two business days.
+
+FINAL ANSWER:
+You have 30 days from the date of purchase to get a full refund [source: policy.md].
+
+================================================================================
+QUESTION: How do I reset my password?
+================================================================================
+
+RETRIEVED PASSAGES:
+
+1. kb-07 (it.md)
+Distance: 0.2448
+Text: Reset your password from the login screen by clicking 'Forgot password'. A reset link is emailed to your registered address and expires after one hour for security.
+
+2. kb-06 (policy.md)
+Distance: 0.4058
+Text: Premium plan members get priority support, with a guaranteed first response within four business hours. Standard members receive a response within two business days.
+
+3. kb-02 (handbook.md)
+Distance: 0.4084
+Text: To power up a device that won't turn on, hold the power button for ten seconds, then connect the charger and wait two minutes before trying again.
+
+FINAL ANSWER:
+You can reset your password from the login screen by clicking 'Forgot password'. A reset link will be emailed to your registered address and will expire after one hour for security [source: it.md].
+
+================================================================================
+QUESTION: What is the company's stock price today?
+================================================================================
+
+RETRIEVED PASSAGES:
+
+1. kb-06 (policy.md)
+Distance: 0.4104
+Text: Premium plan members get priority support, with a guaranteed first response within four business hours. Standard members receive a response within two business days.
+
+2. kb-04 (policy.md)
+Distance: 0.4176
+Text: Our refund policy allows a full refund within 30 days of purchase, provided the item is unused and in its original packaging. After 30 days, only store credit is offered.
+
+3. kb-10 (facilities.md)
+Distance: 0.4263
+Text: The office kitchen is restocked every Monday and Thursday. Please label personal items in the fridge; unlabelled food is cleared out each Friday evening.
+
+FINAL ANSWER:
+I don't know based on the provided knowledge base.
