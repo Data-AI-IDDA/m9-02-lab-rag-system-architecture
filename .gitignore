@@ -1,0 +1,33 @@
+# Environment / secrets
+.env
+.env.*
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Chroma persistence directories (if ever created)
+.chroma/
+chroma/
+chroma_db/
+*.chroma
+
+# Local model / HuggingFace caches
+.cache/
+**/.cache/
+model_cache/
+huggingface/
+
+# OS files
+.DS_Store
+Thumbs.db
